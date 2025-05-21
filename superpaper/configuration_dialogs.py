@@ -205,9 +205,7 @@ class BrowsePaths(wx.Dialog):
         """Adds selected path to export field."""
         path_data_tuples = []
         sel_path = self.dir3.GetPath()
-        # self.dir3.GetPaths(paths) # more efficient but couldn't get to work
         if self.use_multi_image:
-            # Extra column in advanced mode
             disp_id = str(self.radiobox_displays.GetSelection())
             self.append_to_listctrl([disp_id, sel_path])
         else:
