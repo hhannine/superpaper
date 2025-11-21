@@ -10,7 +10,6 @@ if getattr(sys, 'frozen', False):
     PATH = os.path.dirname(os.path.dirname(os.path.realpath(sys.executable)))
 else:
     PATH = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-print(PATH)
 
 def setup_config_path():
     """Sets up config path for settings and profiles.
@@ -126,12 +125,10 @@ def test_git_path(path):
 
 # Derivative paths
 CONFIG_PATH = setup_config_path()   # Save profiles and settings here.
-print(CONFIG_PATH)
 TEMP_PATH = setup_cache_path()     # Save adjusted wallpapers in here.
 if not os.path.isdir(TEMP_PATH):
     os.mkdir(TEMP_PATH)
 PROFILES_PATH = os.path.join(CONFIG_PATH, "profiles")
-print(PROFILES_PATH)
 if not os.path.isdir(PROFILES_PATH):
     # Profiles folder didn't exist, so create it and copy example
     # profiles in there assuming it's a first time run.

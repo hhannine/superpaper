@@ -2,7 +2,6 @@
 New wallpaper configuration GUI for Superpaper.
 """
 import os
-import time
 from operator import itemgetter
 from PIL import Image, ImageEnhance, UnidentifiedImageError
 
@@ -129,6 +128,22 @@ class WallpaperSettingsPanel(wx.Panel):
 
         ### End __init__.
 
+    def _wait_for_wallpaper_thread(self, thread, busy_cursor=None, on_done=None):
+        """Poll wallpaper thread without blocking the UI."""
+        cursor_holder = {"cursor": busy_cursor or wx.BusyCursor()}
+
+        def release_cursor():
+            cursor_holder["cursor"] = None
+            if on_done:
+                on_done()
+
+        def poll():
+            if thread and thread.is_alive():
+                wx.CallLater(100, poll)
+            else:
+                release_cursor()
+
+        poll()
 
 
     #
@@ -1041,11 +1056,9 @@ class WallpaperSettingsPanel(wx.Panel):
             wx.Yield()
             thrd = self.parent_tray_obj.start_profile(event, saved_profile_to_start, force_reload=True)
             if thrd:
-                while thrd.is_alive():
-                    time.sleep(0.5)
-        else:
-            pass
-        del busy
+                self._wait_for_wallpaper_thread(thrd, busy_cursor=busy)
+                return
+        busy = None
 
     def onSave(self, event):
         """Saves currently open profile into file. A test method is called to verify data."""
@@ -1261,9 +1274,10 @@ class WallpaperSettingsPanel(wx.Panel):
         profile = CLIProfileData(testimage, advanced=True,
             perspective=perspective, spangroups=None, offsets=flat_offsets)
         thrd = change_wallpaper_job(profile, force=True)
-        while thrd.is_alive():
-            time.sleep(0.5)
-        del busy
+        if thrd:
+            self._wait_for_wallpaper_thread(thrd, busy_cursor=busy)
+        else:
+            busy = None
 
     def onPerspectives(self, event):
         """Open perspective configuration dialog."""

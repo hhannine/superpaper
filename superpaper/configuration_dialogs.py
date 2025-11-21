@@ -2,7 +2,6 @@
 GUI dialogs for Superpaper.
 """
 import os
-import time
 
 import superpaper.perspective as persp
 import superpaper.sp_logging as sp_logging
@@ -601,6 +600,21 @@ class PerspectiveConfig(wx.Dialog):
                 self.choice_profiles.FindString(self.display_sys.default_perspective)
             )
 
+    def _wait_for_wallpaper_thread(self, thread, busy_cursor=None):
+        """Poll wallpaper thread completion without freezing the dialog."""
+        cursor_holder = {"cursor": busy_cursor or wx.BusyCursor()}
+
+        def release_cursor():
+            cursor_holder["cursor"] = None
+
+        def poll():
+            if thread and thread.is_alive():
+                wx.CallLater(100, poll)
+            else:
+                release_cursor()
+
+        poll()
+
     def create_profile_opts(self):
         """Create sizer for perspective profile options."""
         self.sizer_prof_opts = wx.StaticBoxSizer(wx.VERTICAL, self, "Perspective profile")
@@ -1107,9 +1121,10 @@ class PerspectiveConfig(wx.Dialog):
         profile = CLIProfileData(testimage, advanced=True,
             perspective=perspective, spangroups=None, offsets=flat_offsets)
         thrd = change_wallpaper_job(profile, force=True)
-        while thrd.is_alive():
-            time.sleep(0.5)
-        del busy
+        if thrd:
+            self._wait_for_wallpaper_thread(thrd, busy_cursor=busy)
+        else:
+            busy = None
         return 1
 
     def onChooseTestImage(self, event):
