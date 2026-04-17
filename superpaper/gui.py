@@ -991,21 +991,24 @@ class WallpaperSettingsPanel(wx.Panel):
         self.button_bezels.Enable()
 
     def onBrowsePaths(self, event):
-        """Opens the pick paths dialog."""
-        multiple_image_area = self.use_multi_image or self.use_spangroups()
-        num_groups = None
-        if self.use_spangroups():
-            num_groups = len(self.read_spangroups().keys())
-        dlg = BrowsePaths(self, multiple_image_area, self.defdir, num_groups)
-        res = dlg.ShowModal()
-        if res == wx.ID_OK:
-            path_list_data = dlg.path_list_data
-            image_list = dlg.il
-            self.defdir = dlg.defdir
-            self.populate_lc_browse(path_list_data, image_list)
-            dlg.Destroy()
-        else:
-            pass
+        """Use a native file dialog instead of the BrowsePaths custom dialog."""
+        wildcard = "Image files (*.jpg;*.jpeg;*.png;*.bmp;*.tiff)|*.jpg;*.jpeg;*.png;*.bmp;*.tiff"
+        style = wx.FD_OPEN | wx.FD_MULTIPLE
+        with wx.FileDialog(
+                self,
+                "Choose wallpapers",
+                wildcard=wildcard,
+                style=style
+        ) as fileDialog:
+            if fileDialog.ShowModal() == wx.ID_OK:
+                paths = fileDialog.GetPaths()
+                if self.use_multi_image:
+                    disp_id = str(self.radiobox_spanmode.GetSelection())
+                    for path in paths:
+                        self.append_to_listctrl([disp_id, path])
+                else:
+                    for path in paths:
+                        self.append_to_listctrl([path])
 
     def onRemoveSource(self, event):
         """Removes selection from wallpaper source ListCtrl."""
