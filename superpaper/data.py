@@ -65,7 +65,7 @@ def read_active_profile():
         rp_file = open(fname, "r", encoding="utf-8")
         try:
             for line in rp_file:     # loop through line by line
-                line.rstrip("\r\n")
+                line = line.rstrip("\r\n")
                 profname = line
                 # if sp_logging.DEBUG:
                 #     sp_logging.G_LOGGER.info("read profile name from 'running_profile': %s",
@@ -254,7 +254,7 @@ class ProfileData(object):
         if not wpproc.RESOLUTION_ARRAY:
             msg = "Cannot parse profile, monitor resolution data is missing."
             show_message_dialog(msg)
-            sp_logging.G_LOGGER(msg)
+            sp_logging.G_LOGGER.info(msg)
             exit()
 
         self.file = profile_file
@@ -288,7 +288,7 @@ class ProfileData(object):
         profile_file = open(parse_file, "r", encoding="utf-8")
         try:
             for line in profile_file:
-                line.strip()
+                line = line.strip()
                 words = line.split("=")
                 if words[0] == "name":
                     self.name = words[1].strip()
