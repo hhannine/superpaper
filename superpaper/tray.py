@@ -27,6 +27,17 @@ except ImportError as import_e:
     sp_logging.G_LOGGER.info(import_e)
     exit()
 
+try:
+    from system_hotkey import (SystemHotkey, SystemHotkeyError,
+                               SystemRegisterError, UnregisterError,
+                               InvalidKeyError)
+except ImportError:
+    SystemHotkey = None
+    SystemHotkeyError = Exception
+    SystemRegisterError = Exception
+    UnregisterError = Exception
+    InvalidKeyError = Exception
+
 
 
 # Constants
@@ -129,17 +140,6 @@ hotkeys will not work. Exception: %s", excep)
     def register_hotkeys(self):
         """Registers system-wide hotkeys for profiles and application interaction."""
         if self.g_settings.use_hotkeys is True:
-            if "system_hotkey" not in sys.modules:
-                try:
-                    # import keyboard # https://github.com/boppreh/keyboard
-                    # This import allows access to the specific errors in this method.
-                    from system_hotkey import (SystemHotkey, SystemHotkeyError,
-                                            SystemRegisterError,
-                                            UnregisterError, InvalidKeyError)
-                except ImportError as import_e:
-                    sp_logging.G_LOGGER.info(
-                        "WARNING: Could not import keyboard hotkey hook library, \
-    hotkeys will not work. Exception: %s", import_e)
             if "system_hotkey" in sys.modules:
                 try:
                     # Keyboard bindings: https://github.com/boppreh/keyboard

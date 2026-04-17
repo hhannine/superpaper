@@ -47,7 +47,8 @@ if os.environ.get("XDG_SESSION_TYPE") == "wayland" and os.environ.get("GDK_BACKE
 
         def relaunch(self):
             self.Destroy()
-            os.execvpe("python", ["python", "-m", "superpaper"], {"GDK_BACKEND": "x11", **os.environ})
+            new_env = {**os.environ, "GDK_BACKEND": "x11"}
+            os.execvpe(sys.executable, [sys.executable, "-m", "superpaper"], new_env)
 
 
     app = wx.App()
